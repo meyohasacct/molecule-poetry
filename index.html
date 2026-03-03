@@ -20,12 +20,32 @@
     font-style: normal;
   }
   * { margin: 0; padding: 0; box-sizing: border-box; }
-  html, body { width: 100%; height: 300vh; overflow-x: hidden; background: #1a1a1a; }
+  html, body { width: 100%; height: 500vh; overflow-x: hidden; background: #1a1a1a; }
   canvas { display: block; position: fixed; top: 0; left: 0; }
+  .grain {
+    position: fixed;
+    top: -50%; left: -50%;
+    width: 200%; height: 200%;
+    pointer-events: none;
+    z-index: 1;
+    opacity: 0.08;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.55' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    background-size: 256px 256px;
+    animation: grain 0.5s steps(1) infinite;
+  }
+  @keyframes grain {
+    0% { transform: translate(0, 0); }
+    20% { transform: translate(-10%, -10%); }
+    40% { transform: translate(5%, -15%); }
+    60% { transform: translate(-15%, 5%); }
+    80% { transform: translate(10%, 10%); }
+    100% { transform: translate(0, 0); }
+  }
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
+<div class="grain"></div>
 <script>
 // --- Simplex Noise ---
 const SimplexNoise = (() => {
@@ -172,8 +192,8 @@ let staticBonds = null;
 // Current dispersed targets — re-randomized periodically
 let dispersedPositions = dispersed();
 let dispersedTimer = 0;
-const DISPERSED_HOLD = 3.0;
-const DISPERSED_SETTLE = 2.5;
+const DISPERSED_HOLD = 1.5;
+const DISPERSED_SETTLE = 1.5;
 
 function reRandomize() {
   dispersedPositions = dispersed();
@@ -360,6 +380,20 @@ function animate(now) {
     ctx.fillStyle = `rgba(200, 200, 200, ${alpha})`;
     ctx.fillText(p.ch, p.screenX, p.screenY);
     ctx.restore();
+  }
+
+  // Byline — fades in as letters align
+  const bylineAlpha = Math.max(0, (scrollT - 0.9) / 0.1);
+  if (bylineAlpha > 0.01) {
+    const bylineSize = fontSize * 0.525;
+    ctx.font = `400 ${bylineSize}px Kalice, Georgia, serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = `rgba(200, 200, 200, ${bylineAlpha})`;
+    const bylineX = W / 2 + bylineSize * 1.5;
+    const bylineY = H / 2 + fontSize * 0.75;
+    ctx.fillText('BY            STUDIO', bylineX, bylineY);
+    ctx.fillText('MEYOHAS', bylineX, bylineY + bylineSize * 1.3);
   }
 }
 
